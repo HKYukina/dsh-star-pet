@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Jiqi Star Pet Plugins",
+    "zh": "极其猫 · DSH 插件索引"
+  },
+  "description": {
+    "en": "Public plugins by HKYukina for DeepSeek Harness, starting with Jiqi Star Pet.",
+    "zh": "HKYukina 的 DeepSeek Harness 公开插件索引，收录极其桌宠（极其猫）。"
+  },
+  "plugins": [
+    {
+      "name": "@local/dsh-star-pet",
+      "title": {
+        "en": "Jiqi Star Pet",
+        "zh": "极其桌宠（极其猫）"
+      },
+      "description": {
+        "en": "A local desktop pet with optional BYOK AI chat, a local music library, and a 4K/6K rhythm game for DeepSeek Harness. No songs, charts, scores or credentials are bundled.",
+        "zh": "DeepSeek Harness 的本地桌宠：可选的 BYOK AI 聊天、本地音乐库与独立 4K／6K 音游。安装包不含歌曲、谱面、成绩或任何密钥。"
+      },
+      "icon": "icons/star-pet.png",
+      "author": "HKYukina",
+      "homepage": "https://github.com/HKYukina/dsh-star-pet#readme",
+      "repository": {
+        "url": "https://github.com/HKYukina/dsh-star-pet",
+        "directory": "src"
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1797870879,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/HKYukina/dsh-star-pet",
+            "commit": "07322b6891e45315fbac3b1480c377dbbc12f435",
+            "path": "src"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.3"
+          }
+        }
+      ]
+    }
+  ]
+}
