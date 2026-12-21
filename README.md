@@ -5,7 +5,7 @@
 
 > 发行标签：**V1.0**　插件包语义版本：`1.0.0`　开发基线：**v4.41.9**  
 > 维护账号：[HKYukina](https://github.com/HKYukina)  
-> DSH 插件索引：[`dsh-index.json`](https://raw.githubusercontent.com/HKYukina/dsh-star-pet/main/dsh-index.json)
+> DSH 插件索引：**[hkyukina.github.io/dsh-star-pet/dsh-index.json](https://hkyukina.github.io/dsh-star-pet/dsh-index.json)**
 
 ![极其桌宠预览](src/docs/preview.png)
 
@@ -23,11 +23,13 @@
 
 ## 添加到 DSH 索引并安装
 
-索引地址（静态 JSON，无登录、无重定向）：
+索引地址（GitHub Pages 静态 JSON，无登录、无重定向）：
 
 ```text
-https://raw.githubusercontent.com/HKYukina/dsh-star-pet/main/dsh-index.json
+https://hkyukina.github.io/dsh-star-pet/dsh-index.json
 ```
+
+备用原始地址：`https://raw.githubusercontent.com/HKYukina/dsh-star-pet/main/dsh-index.json`；源码中的 [`dsh-index.json`](dsh-index.json) 与图标位于 `icons/star-pet.png`。
 
 1. 在 DSH 打开 **插件**，在「实验性插件」中启用 **Custom plugin indexes／自定义插件索引**。
 2. 打开 **发现／Discover → 添加索引源**，粘贴上面的索引地址。
