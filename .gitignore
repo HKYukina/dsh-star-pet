@@ -1,0 +1,30 @@
+# Runtime user data
+.dsh/
+*.jqmg
+*.jqmd
+library.json
+scores.json
+chart-audio/
+edge-profile/
+edge-profile*/
+star-pet-runtime/
+
+# Secrets / local configuration
+.env
+.env.*
+*.pem
+*.key
+.credentials.yaml
+secrets/
+
+# Dependency/build caches if a contributor adds tooling
+node_modules/
+__pycache__/
+*.pyc
+*.log
+
+# Local editor / OS files
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

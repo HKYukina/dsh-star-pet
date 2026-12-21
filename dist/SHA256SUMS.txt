@@ -1,0 +1,7 @@
+226068ec6bced54eab86bb1f309cf8093d335f3b33fb27eddcf8144b1f1aba45  dist/dsh-star-pet-V1.0.tgz
+5ead0b95c2e0a47a7537f1846f40ba40d68f1a294822a699eda0c65c00974c62  dist/dsh-star-pet-V1.0.zip
+2731dd71733ede1b20f407b45596596d1e833e3ff69ecdd06c7078d1ec7d29c4  dist/安装说明.md
+452f0a2d734071da1b9996034ba0ba2850612307eb288f22cbf8272962969caa  dist/Agent写谱说明.md
+faeb908a3d3648225261fa80ba22a2fcb6f0b0fc52d40a0d561e11cd6f8808ef  dist/RELEASE_NOTES.md
+26b3abd58d6e7f91f50ab987f5a1960aef5cc4367b2617a383ca0f930d94576f  dist/jiqi-star-pet-V1.0-release.zip
+f7bb7cbbf7af79119d9cd0253fe7e9c99d7de4d73ab3150f3b1fd06056cc4964  dist/README.md

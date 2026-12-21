@@ -1,0 +1,59 @@
+{
+  "name": "@local/dsh-star-pet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jiqi (极其) desktop pet and local rhythm game for DeepSeek Harness, release V1.0. Includes the pet UI, local music library/player, 4K/6K rhythm engine and authoring documentation. No user songs, charts, scores or API configuration are bundled.",
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "desktop-pet",
+    "star-pet"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.3"
+  },
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.png"
+  },
+  "files": [
+    "index.js",
+    "monitor.js",
+    "music-library.js",
+    "client.js",
+    "audio-probe.ps1",
+    "cordis.patch.yml",
+    "rhythm-window-host.js",
+    "rhythm-taskbar-icon.ps1",
+    "rhythm-window.html",
+    "rhythm-window.js",
+    "rhythm-six-lane.cjs",
+    "rhythm-picker-sort.cjs",
+    "rhythm-flow.cjs",
+    "assets",
+    "locale/*.json",
+    "docs/DETAIL.md",
+    "docs/DETAIL.en.md",
+    "docs/preview.png",
+    "docs/AGENT_CHART_AUTHORING.md",
+    "icon.png",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-session-status"
+      ]
+    }
+  }
+}

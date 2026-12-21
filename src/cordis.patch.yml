@@ -1,0 +1,3 @@
+- insert:
+    - id: star-pet
+      name: '@local/dsh-star-pet'
