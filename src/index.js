@@ -11,7 +11,7 @@
  *   GET /api/star-pet/chat/config             non-secret API setup status for the panel
  *   POST /api/star-pet/chat/config            save API settings in DSH credential storage
  *   POST /api/star-pet/chat                 one BYOK chat turn via a user-configured
- *                                           OpenAI-compatible endpoint
+ *                                           OpenAI-compatible or Google Gemini endpoint
  *   GET  /api/star-pet/music                local music library list
  *   POST /api/star-pet/music/import?name=   stream one audio file into the library
  *   GET  /api/star-pet/music/<id>           local audio bytes (supports Range)
@@ -71,6 +71,11 @@ const CHAT_CONFIG_KEY = 'star-pet/chat-api'
 const CHAT_HISTORY_KEY = 'star-pet/chat-history'
 const DEFAULT_CHAT_BASE = 'https://api.deepseek.com'
 const DEFAULT_CHAT_MODEL = 'deepseek-chat'
+const CHAT_PROTOCOLS = new Set(['auto', 'openai', 'gemini'])
+
+function normalizeChatProtocol(value) {
+  return typeof value === 'string' && CHAT_PROTOCOLS.has(value) ? value : 'auto'
+}
 
 function chatCompletionsUrl(baseUrl) {
   const raw = String(baseUrl ?? '').trim()
@@ -86,6 +91,100 @@ function chatCompletionsUrl(baseUrl) {
   return url.toString()
 }
 
+/** Detect the native protocol from an address; an explicit setting can override this. */
+export function detectChatProtocol(baseUrl) {
+  let url
+  try { url = new URL(String(baseUrl ?? '').trim()) } catch (error) { return 'openai' }
+  const host = url.hostname.toLowerCase()
+  const path = url.pathname.replace(/\/+$/, '')
+  // Google also exposes an OpenAI-compatible /openai/chat/completions path.
+  // Keep that legacy choice on the OpenAI transport when auto-detecting.
+  if (host === 'generativelanguage.googleapis.com' && /\/openai(?:\/|$)/i.test(path)) return 'openai'
+  if (host === 'generativelanguage.googleapis.com') return 'gemini'
+  // A full generateContent URL, including one on a gateway/custom domain.
+  if (/\/models\/[^/]+:generateContent$/i.test(path)) return 'gemini'
+  return 'openai'
+}
+
+/**
+ * Resolve either protocol without changing the user-facing base URL.
+ * Gemini accepts a version root, a /models root, a model path or a full
+ * :generateContent endpoint. The model enters the URL path, never the body.
+ */
+export function geminiGenerateContentUrl(baseUrl, model) {
+  const raw = String(baseUrl ?? '').trim()
+  if (!raw || raw.length > 2048) throw new Error('invalid endpoint')
+  let url
+  try { url = new URL(raw) } catch (error) { throw new Error('invalid endpoint') }
+  if (url.username || url.password || url.hash) throw new Error('invalid endpoint')
+  const loopback = url.hostname === 'localhost' || url.hostname === '127.0.0.1' || url.hostname === '[::1]' || url.hostname === '::1'
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) throw new Error('endpoint must use https (http is allowed only for localhost)')
+  // A pasted curl-style ?key= or token query would be stored and echoed as
+  // part of baseUrl. Gemini keys belong only in x-goog-api-key, never a URL.
+  if (['key', 'api_key', 'apikey', 'access_token', 'token'].some((name) => url.searchParams.has(name))) throw new Error('invalid endpoint')
+  const modelName = String(model ?? '').trim().replace(/^models\//i, '')
+  if (!modelName) throw new Error('invalid model')
+  let path = url.pathname.replace(/\/+$/, '')
+  if (/:generateContent$/i.test(path)) {
+    url.pathname = path
+    return url.toString()
+  }
+  const modelPath = `${encodeURIComponent(modelName)}:generateContent`
+  if (!path) path = `/v1beta/models/${modelPath}`
+  else if (/\/models$/i.test(path)) path = `${path}/${modelPath}`
+  else if (/\/models\/[^/]+$/i.test(path)) path = `${path}:generateContent`
+  else if (/\/v\d+(?:beta|alpha)?$/i.test(path)) path = `${path}/models/${modelPath}`
+  else path = `${path}/v1beta/models/${modelPath}`
+  url.pathname = path
+  return url.toString()
+}
+
+/** Choose the protocol and normalized request URL for the current saved settings. */
+export function resolveChatEndpoint(baseUrl, model, protocol = 'auto') {
+  const setting = protocol === 'gemini' || protocol === 'openai' ? protocol : 'auto'
+  const resolved = setting === 'auto' ? detectChatProtocol(baseUrl) : setting
+  if (resolved === 'gemini') return { protocol: 'gemini', url: geminiGenerateContentUrl(baseUrl, model) }
+  return { protocol: 'openai', url: chatCompletionsUrl(baseUrl) }
+}
+
+/** Native Gemini generateContent payload: systemInstruction + user/model contents. */
+export function buildGeminiPayload(messages) {
+  const contents = []
+  for (const message of messages) {
+    const role = message.role === 'assistant' ? 'model' : 'user'
+    const part = { text: message.content }
+    const previous = contents[contents.length - 1]
+    if (previous && previous.role === role) previous.parts.push(part)
+    else contents.push({ role, parts: [part] })
+  }
+  return {
+    systemInstruction: { parts: [{ text: CHAT_SYSTEM_PROMPT }] },
+    contents,
+    // Gemini 2.5+ may spend output budget on internal thinking before the
+    // visible answer. Keep enough room for a short pet reply; the Host still
+    // trims the returned text, so this does not make the bubble long.
+    generationConfig: { temperature: 0.8, maxOutputTokens: 1024 },
+  }
+}
+
+/** Read text from either the OpenAI choices shape or Gemini candidates shape. */
+export function extractChatReply(data, protocol = 'openai', fallbackModel = '') {
+  if (protocol === 'gemini') {
+    const candidate = data && data.candidates && data.candidates[0]
+    const parts = candidate && candidate.content && candidate.content.parts
+    const content = Array.isArray(parts)
+      ? parts.filter((part) => part && part.thought !== true && typeof part.text === 'string').map((part) => part.text).join('')
+      : null
+    const model = data && typeof data.modelVersion === 'string' ? data.modelVersion : (data && typeof data.model === 'string' ? data.model : fallbackModel)
+    return { content, model }
+  }
+  let content = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : null
+  if (Array.isArray(content)) {
+    content = content.map((part) => typeof part === 'string' ? part : (part && typeof part.text === 'string' ? part.text : '')).join('')
+  }
+  return { content, model: data && typeof data.model === 'string' ? data.model : fallbackModel }
+}
+
 function cleanUpstreamDetail(data) {
   let message = ''
   if (data && typeof data === 'object') {
@@ -94,6 +193,8 @@ function cleanUpstreamDetail(data) {
     else if (typeof err === 'string') message = err
     else if (typeof data.message === 'string') message = data.message
     else if (typeof data.detail === 'string') message = data.detail
+    else if (data.promptFeedback && typeof data.promptFeedback.blockReason === 'string') message = `blocked: ${data.promptFeedback.blockReason}`
+    else if (Array.isArray(data.candidates) && data.candidates[0] && typeof data.candidates[0].finishReason === 'string') message = `finishReason: ${data.candidates[0].finishReason}`
   }
   return String(message).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 240)
 }
@@ -222,8 +323,9 @@ async function readChatConfig(credentials) {
     if (!record || record.kind !== 'grant' || !record.payload || typeof record.payload !== 'object') return null
     const { apiKey, baseUrl, model } = record.payload
     if (typeof apiKey !== 'string' || !apiKey.trim() || typeof baseUrl !== 'string' || typeof model !== 'string' || !model.trim()) return null
-    chatCompletionsUrl(baseUrl)
-    return { apiKey: apiKey.trim(), baseUrl: baseUrl.trim(), model: model.trim() }
+    const protocol = normalizeChatProtocol(record.payload.protocol)
+    resolveChatEndpoint(baseUrl, model.trim(), protocol)
+    return { apiKey: apiKey.trim(), baseUrl: baseUrl.trim(), model: model.trim(), protocol }
   } catch (error) { return null }
 }
 
@@ -287,8 +389,8 @@ async function handleChatConfigInfo(ctx, res) {
   let config = null
   try { config = await readChatConfig(credentials) } catch (error) { /* treat as unconfigured */ }
   sendJson(res, 200, config
-    ? { ok: true, configured: true, hasKey: true, baseUrl: config.baseUrl, model: config.model }
-    : { ok: true, configured: false, hasKey: false, baseUrl: DEFAULT_CHAT_BASE, model: DEFAULT_CHAT_MODEL })
+    ? { ok: true, configured: true, hasKey: true, baseUrl: config.baseUrl, model: config.model, protocol: config.protocol }
+    : { ok: true, configured: false, hasKey: false, baseUrl: DEFAULT_CHAT_BASE, model: DEFAULT_CHAT_MODEL, protocol: 'auto' })
 }
 
 async function handleSaveChatConfig(ctx, req, res) {
@@ -310,24 +412,29 @@ async function handleSaveChatConfig(ctx, req, res) {
   }
   const baseUrl = typeof body.baseUrl === 'string' ? body.baseUrl.trim() : ''
   const model = typeof body.model === 'string' ? body.model.trim() : ''
+  if (body.protocol !== undefined && (typeof body.protocol !== 'string' || !CHAT_PROTOCOLS.has(body.protocol))) {
+    sendJson(res, 400, { ok: false, code: 'invalid_request', detail: 'protocol must be auto, openai or gemini' })
+    return
+  }
+  const protocol = normalizeChatProtocol(body.protocol === undefined ? (existing && existing.protocol) : body.protocol)
   const apiKey = rawKey || (existing ? existing.apiKey : '')
   if (!apiKey || !baseUrl || !model || model.length > 160) {
     sendJson(res, 400, { ok: false, code: 'invalid_request', detail: 'API key, endpoint and model are required' })
     return
   }
-  try { chatCompletionsUrl(baseUrl) } catch (error) {
+  try { resolveChatEndpoint(baseUrl, model, protocol) } catch (error) {
     sendJson(res, 400, { ok: false, code: 'invalid_endpoint', detail: 'Use an https endpoint, or http://localhost for a local server' })
     return
   }
   try {
     await credentials.modifyRecord(CHAT_CONFIG_KEY, async () => ({
-      kind: 'grant', payload: { apiKey, baseUrl, model },
+      kind: 'grant', payload: { apiKey, baseUrl, model, protocol },
     }))
   } catch (error) {
     sendJson(res, 500, { ok: false, code: 'storage_error', detail: 'Could not save the API settings' })
     return
   }
-  sendJson(res, 200, { ok: true, configured: true, hasKey: true, baseUrl, model })
+  sendJson(res, 200, { ok: true, configured: true, hasKey: true, baseUrl, model, protocol })
 }
 
 function readJsonBody(req, limit = 96 * 1024) {
@@ -368,8 +475,8 @@ async function handleChat(ctx, req, res) {
     return
   }
   const { apiKey, model } = config
-  let endpoint
-  try { endpoint = chatCompletionsUrl(config.baseUrl) } catch (error) {
+  let target
+  try { target = resolveChatEndpoint(config.baseUrl, model, config.protocol) } catch (error) {
     sendJson(res, 400, { ok: false, code: 'invalid_endpoint', detail: 'Use an https endpoint, or http://localhost for a local server' })
     return
   }
@@ -392,22 +499,32 @@ async function handleChat(ctx, req, res) {
     return
   }
   const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 32000)
-  let upstream
-  let raw
-  try {
-    upstream = await fetch(endpoint, {
-      method: 'POST',
-      redirect: 'error',
-      signal: controller.signal,
-      headers: { 'content-type': 'application/json', 'accept': 'application/json', 'authorization': `Bearer ${apiKey}` },
-      body: JSON.stringify({
+  const timeout = setTimeout(() => controller.abort(), target.protocol === 'gemini' ? 45000 : 32000)
+  const gemini = target.protocol === 'gemini'
+  // Gemini Developer API authenticates its native generateContent endpoint
+  // with x-goog-api-key. Never put the key in the URL or forward the OpenAI
+  // Authorization header to a different protocol.
+  const headers = gemini
+    ? { 'content-type': 'application/json', 'accept': 'application/json', 'x-goog-api-key': apiKey }
+    : { 'content-type': 'application/json', 'accept': 'application/json', 'authorization': `Bearer ${apiKey}` }
+  const payload = gemini
+    ? buildGeminiPayload(messages)
+    : {
         model,
         messages: [{ role: 'system', content: CHAT_SYSTEM_PROMPT }, ...messages],
         temperature: 0.8,
         max_tokens: 300,
         stream: false,
-      }),
+      }
+  let upstream
+  let raw
+  try {
+    upstream = await fetch(target.url, {
+      method: 'POST',
+      redirect: 'error',
+      signal: controller.signal,
+      headers,
+      body: JSON.stringify(payload),
     })
     raw = await upstream.text()
   } catch (error) {
@@ -421,20 +538,20 @@ async function handleChat(ctx, req, res) {
   try { data = JSON.parse(raw) } catch (error) { /* keep null */ }
   if (!upstream.ok) {
     const status = upstream.status
-    const code = status === 401 || status === 403 ? 'unauthorized' : status === 429 ? 'rate_limit'
+    const detail = cleanUpstreamDetail(data)
+    const invalidKey = /api[\s_-]*key.+(?:not valid|invalid|expired|incorrect)|(?:invalid|bad|expired|incorrect)[\s_-]+api[\s_-]*key/i.test(detail)
+    const code = status === 401 || status === 403 || invalidKey ? 'unauthorized' : status === 429 ? 'rate_limit'
       : status === 400 || status === 404 || status === 422 ? 'bad_request' : 'upstream'
-    sendJson(res, 502, { ok: false, code, upstreamStatus: status, detail: cleanUpstreamDetail(data) })
+    sendJson(res, 502, { ok: false, code, upstreamStatus: status, detail })
     return
   }
-  let content = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : null
-  if (Array.isArray(content)) {
-    content = content.map((part) => typeof part === 'string' ? part : (part && typeof part.text === 'string' ? part.text : '')).join('')
-  }
+  const extracted = extractChatReply(data, target.protocol, model)
+  const { content } = extracted
   if (typeof content !== 'string' || !content.trim()) {
     sendJson(res, 502, { ok: false, code: 'bad_response', detail: cleanUpstreamDetail(data) })
     return
   }
-  sendJson(res, 200, { ok: true, reply: content.trim().slice(0, 2400), model: typeof data.model === 'string' ? data.model.slice(0, 120) : model })
+  sendJson(res, 200, { ok: true, reply: content.trim().slice(0, 2400), model: typeof extracted.model === 'string' ? extracted.model.slice(0, 120) : model, provider: target.protocol })
 }
 
 function fail(res, status, message, headers = {}) {

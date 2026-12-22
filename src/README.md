@@ -1,6 +1,6 @@
-# 极其桌宠 V1.0
+# 极其桌宠 V1.0.1
 
-DeepSeek Harness 的本地桌面宠物插件。包名 `@local/dsh-star-pet`，发行版 **V1.0**（`package.json` 语义版本 `1.0.0`）。本次重新打包自开发工作副本 **v4.41.9**（包含 Blob 进度条修复、首个 Critical Perfect／Perfect 判定开歌、慢开头真实可见预演及冻结作用域修复），适用于 Windows 上的 DeepSeek Harness Desktop／Web profile，插件引擎声明 `^0.3.0-rc.3`。
+DeepSeek Harness 的本地桌面宠物插件。包名 `@local/dsh-star-pet`，发行版 **V1.0.1**（`package.json` 语义版本 `1.0.1`）。为保持 GitHub 下载网址不变，安装器文件仍沿用稳定文件名 `dsh-star-pet-V1.0.tgz/.zip` 与 `jiqi-star-pet-V1.0-release.zip`；它们的内容是 V1.0.1。本次重新打包自开发工作副本 **v4.42.0**（新增 Google Gemini 原生 generateContent 协议及中转站模型 API 兼容；保留 Blob 进度条、首个 Critical Perfect／Perfect 开歌、慢开头真实速度预演及冻结作用域修复），适用于 Windows 上的 DeepSeek Harness Desktop／Web profile，插件引擎声明 `^0.3.0-rc.3`。
 
 ## 她有什么
 
@@ -14,7 +14,7 @@ DeepSeek Harness 的本地桌面宠物插件。包名 `@local/dsh-star-pet`，�
 1. 先安装 DeepSeek Harness（本包不含 DSH 本体）。
 2. 在 DSH 左侧打开 **插件 → 添加插件**，选择发行文件夹里的 `dsh-star-pet-V1.0.tgz`（或填其绝对路径），按插件管理器提示安装并确认「极其桌宠」已启用。
 3. 如果界面不支持 tarball，解压 `dsh-star-pet-V1.0.zip`，在添加插件处选择含 `package.json` 的 `dsh-star-pet/` 目录。完整步骤、校验和常见问题见发行文件夹的 `安装说明.md`。
-4. 打开后右键桌宠进入「音乐库」导入自己的音乐；首次聊天再填写自己的 API 配置。V1.0 没有任何预装歌曲或谱面。
+4. 打开后右键桌宠进入「音乐库」导入自己的音乐；首次聊天再填写自己的 API 配置。V1.0.1 没有任何预装歌曲、谱面或个人成绩。
 
 ## 不含的个人数据
 

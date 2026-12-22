@@ -1,15 +1,21 @@
-# 极其桌宠 V1.0 发行说明
+# 极其桌宠 V1.0.1 发行说明
 
 ## 版本
 
-- 发行版本：**V1.0**
-- 插件包语义版本：**`1.0.0`**（`@local/dsh-star-pet`）
-- 导出基线：开发工作副本 **v4.41.9**（比用户提到的 v4.38.3 更新；V1.0 与开发线 4.x 编号相互独立）
+- 发行版本：**V1.0.1**
+- 插件包语义版本：**`1.0.1`**（`@local/dsh-star-pet`）
+- 导出基线：开发工作副本 **v4.42.0**（V1.0.1 与开发线 4.x 编号相互独立；安装器沿用稳定下载文件名，文件内容为 V1.0.1）
 - 本机离线导出发行文件；公开副本由使用者明确要求后单独上传
 
 ## 这次交付
 
 这是一个可复制到其他 Windows 设备的 DeepSeek Harness 插件安装包，包含桌宠本体、通用本地音乐库/播放器与编辑界面、独立 4K/6K 音游窗口、通用美术资源和安装/写谱文档。它不包含 DeepSeek Harness 主程序。
+
+### V1.0.1 / v4.42.0 新增与修复
+
+- **Google Gemini 原生聊天协议**：API 设置新增协议选择（自动／OpenAI Chat Completions／Google Gemini generateContent）。Google AI Studio 的 Gemini API Key 使用原生 `x-goog-api-key`、`systemInstruction`、`contents`、`generationConfig`；支持 `gemini-2.5-flash`、`gemini-2.5-pro` 等模型 ID，`v1beta` 根路径、`/models`、模型路径、完整 `:generateContent` 地址均可自动归一。Gemini 的 `/v1beta/openai` 路径仍走 OpenAI 兼容协议。
+- **中转站模型 API**：提供 OpenAI Chat Completions 兼容接口的中转站可直接使用（通常填其 `/v1` 地址、独立 API Key、模型名并保持自动识别）；若中转站原生支持 Google Gemini generateContent 且接受 `x-goog-api-key`，手动选 Gemini 即可。只兼容其他私有协议的接口不在支持范围。
+- **可靠性与隐私**：Gemini 的思考片段 `thought:true` 不进入回复；安全拦截或空候选提示 bad_response，Google 以 HTTP 400 返回的无效 Key 也提示 unauthorized。Key 仅保存在本机 DSH 凭据存储并随请求发送到已配置的上游，不写进插件文件、日志或 URL；拒绝带 `?key=`／token 的 Gemini 地址。旧 DeepSeek／OpenAI 配置和聊天记忆无需重填。
 
 ### v4.41.9 新增与修复
 

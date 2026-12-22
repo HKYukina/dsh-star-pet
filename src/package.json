@@ -1,8 +1,8 @@
 {
   "name": "@local/dsh-star-pet",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
-  "description": "Jiqi (极其) desktop pet and local rhythm game for DeepSeek Harness, release V1.0. Includes the pet UI, local music library/player, 4K/6K rhythm engine and authoring documentation. No user songs, charts, scores or API configuration are bundled.",
+  "description": "Jiqi (极其) desktop pet and local rhythm game for DeepSeek Harness, release V1.0.1. Includes the pet UI, local music library/player, 4K/6K rhythm engine and authoring documentation. No user songs, charts, scores or API configuration are bundled.",
   "keywords": [
     "deepseek-harness",
     "dsh-plugin",

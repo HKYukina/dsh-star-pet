@@ -93,14 +93,19 @@ window.__ModuleLoader__.load({
       'chat.setupTitle': '先填一下 API',
       'chat.setupIntro': '给我接上你的大模型 API，就能更聪明地陪你聊天啦。填好保存一次，以后打开直接聊。',
       'chat.apiKey': 'API Key',
-      'chat.apiKeyPlaceholder': 'sk-…（首次使用填这里）',
+      'chat.apiKeyPlaceholder': 'sk-… 或 AIza…（首次使用填这里）',
       'chat.apiKeySavedPlaceholder': '已保存，留空就继续用原来的',
-      'chat.baseUrl': '接口地址（OpenAI 兼容）',
+      'chat.protocol': '接口协议',
+      'chat.protocolAuto': '自动识别（按接口地址）',
+      'chat.protocolOpenAI': 'OpenAI Chat Completions 兼容',
+      'chat.protocolGemini': 'Google Gemini generateContent',
+      'chat.protocolHint': '一般选自动即可。DeepSeek／OpenAI 及其他兼容服务走 OpenAI 协议；Google AI Studio 的 Gemini API Key 走 Gemini 原生协议。自建代理可在「自动识别」不适用时手动选择。',
+      'chat.baseUrl': '接口地址（OpenAI 兼容或 Google Gemini）',
       'chat.baseUrlPlaceholder': 'https://api.deepseek.com',
-      'chat.baseUrlHint': 'DeepSeek 填 https://api.deepseek.com；OpenAI 填 https://api.openai.com/v1；其他兼容服务填对应地址。',
+      'chat.baseUrlHint': 'DeepSeek：https://api.deepseek.com　OpenAI：https://api.openai.com/v1　Google Gemini：https://generativelanguage.googleapis.com/v1beta。也可贴完整的 generateContent 或 chat/completions 地址；其他兼容服务填对应地址。',
       'chat.model': '模型',
       'chat.modelPlaceholder': 'deepseek-chat',
-      'chat.modelHint': '例如 deepseek-chat、gpt-4o-mini，或你所用服务商的模型名。',
+      'chat.modelHint': '例如 deepseek-chat、gpt-4o-mini，或 Gemini 的 gemini-2.5-flash、gemini-2.5-pro 等（填模型 ID，不要带 models/ 前缀）。',
       'chat.saveApi': '保存并开始聊天',
       'chat.savingApi': '保存中…',
       'chat.showKey': '显示',
@@ -139,7 +144,7 @@ window.__ModuleLoader__.load({
       'chat.err.upstream': 'API 服务暂时出错了，请稍后再试。',
       'chat.err.timeout': 'API 等太久没有回应，请检查网络后重试。',
       'chat.err.network': '连不上 API，请检查网络或接口地址。',
-      'chat.err.bad_response': 'API 返回的内容格式不对，请确认接口兼容 OpenAI Chat Completions。',
+      'chat.err.bad_response': 'API 返回的内容格式不对，请确认接口兼容所选的 OpenAI Chat Completions 或 Google Gemini generateContent 协议。',
       'chat.err.configLoad': '读取 API 设置失败，可以先重新填写。',
       'chat.err.configuration': 'API 设置缺失。',
       'chat.err.internal': '本机中转出了点小问题，请稍后再试。',
@@ -339,14 +344,19 @@ window.__ModuleLoader__.load({
       'chat.setupTitle': 'Set up your API first',
       'chat.setupIntro': 'Connect an LLM API once and I can chat with you much more naturally. Save it once, and every later chat opens right away.',
       'chat.apiKey': 'API Key',
-      'chat.apiKeyPlaceholder': 'sk-… (enter on first use)',
+      'chat.apiKeyPlaceholder': 'sk-… or AIza… (enter on first use)',
       'chat.apiKeySavedPlaceholder': 'Saved — leave blank to keep the existing key',
-      'chat.baseUrl': 'Endpoint (OpenAI-compatible)',
+      'chat.protocol': 'API protocol',
+      'chat.protocolAuto': 'Auto-detect from endpoint',
+      'chat.protocolOpenAI': 'OpenAI Chat Completions compatible',
+      'chat.protocolGemini': 'Google Gemini generateContent',
+      'chat.protocolHint': 'Auto is recommended. DeepSeek, OpenAI and compatible services use the OpenAI protocol; a Google AI Studio Gemini API key uses the native Gemini protocol. Pick explicitly only if a custom proxy needs it.',
+      'chat.baseUrl': 'Endpoint (OpenAI-compatible or Google Gemini)',
       'chat.baseUrlPlaceholder': 'https://api.deepseek.com',
-      'chat.baseUrlHint': 'DeepSeek: https://api.deepseek.com · OpenAI: https://api.openai.com/v1 · other compatible services: their own base URL.',
+      'chat.baseUrlHint': 'DeepSeek: https://api.deepseek.com · OpenAI: https://api.openai.com/v1 · Google Gemini: https://generativelanguage.googleapis.com/v1beta. You can also paste a full generateContent or chat/completions URL; other compatible services use their own base URL.',
       'chat.model': 'Model',
       'chat.modelPlaceholder': 'deepseek-chat',
-      'chat.modelHint': 'For example deepseek-chat, gpt-4o-mini, or the model name used by your provider.',
+      'chat.modelHint': 'For example deepseek-chat, gpt-4o-mini, or Gemini model IDs such as gemini-2.5-flash and gemini-2.5-pro (without the models/ prefix).',
       'chat.saveApi': 'Save and start chatting',
       'chat.savingApi': 'Saving…',
       'chat.showKey': 'Show',
@@ -385,7 +395,7 @@ window.__ModuleLoader__.load({
       'chat.err.upstream': 'The API service had a temporary problem. Please try again later.',
       'chat.err.timeout': 'The API took too long to answer. Check your network and try again.',
       'chat.err.network': 'Could not reach the API. Check the network or endpoint and try again.',
-      'chat.err.bad_response': 'The API returned an unexpected format. Make sure it is compatible with OpenAI Chat Completions.',
+      'chat.err.bad_response': 'The API returned an unexpected format. Make sure it matches the selected OpenAI Chat Completions or Google Gemini generateContent protocol.',
       'chat.err.configLoad': 'Could not read the API settings yet — you can fill them in again below.',
       'chat.err.configuration': 'API settings are missing.',
       'chat.err.internal': 'The local relay had a small problem. Please try again later.',
@@ -1526,8 +1536,10 @@ window.__ModuleLoader__.load({
 .sp-chat-field { display: flex; flex-direction: column; gap: 4px; }
 .sp-chat-label { font-size: 11.5px; line-height: 1.3; font-weight: 700; color: var(--dsw-alias-label-primary); }
 .sp-chat-field-input { width: 100%; min-width: 0; height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--dsw-alias-border-l2); background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); font: inherit; font-size: 12px; line-height: 1.3; outline: none; }
-.sp-chat-field-input::placeholder { color: var(--dsw-alias-label-secondary); opacity: .78; }
-.sp-chat-field-input:focus { border-color: var(--dsw-alias-brand-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 20%, transparent); }
+    .sp-chat-field-input::placeholder { color: var(--dsw-alias-label-secondary); opacity: .78; }
+    .sp-chat-field-input:focus { border-color: var(--dsw-alias-brand-primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 20%, transparent); }
+    .sp-chat-protocol { appearance: auto; cursor: pointer; padding-right: 6px; }
+    .sp-chat-protocol option { background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); }
 .sp-chat-key-row { display: flex; align-items: center; gap: 6px; }
 .sp-chat-key-row .sp-chat-field-input { flex: 1; }
 .sp-chat-key-toggle { appearance: none; flex: none; height: 34px; padding: 0 9px; border-radius: 10px; border: 1px solid var(--dsw-alias-border-l2); background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 11px; cursor: pointer; white-space: nowrap; }
@@ -1917,9 +1929,9 @@ window.__ModuleLoader__.load({
       const [memoryLoaded, setMemoryLoaded] = React.useState(false)
       const [chatDraft, setChatDraft] = React.useState('')
       const [chatBusy, setChatBusy] = React.useState(false)
-      const [apiInfo, setApiInfo] = React.useState({ loaded: false, configured: false, hasKey: false, baseUrl: DEFAULT_API_BASE, model: DEFAULT_API_MODEL })
+      const [apiInfo, setApiInfo] = React.useState({ loaded: false, configured: false, hasKey: false, baseUrl: DEFAULT_API_BASE, model: DEFAULT_API_MODEL, protocol: 'auto' })
       const [apiSetup, setApiSetup] = React.useState(false)
-      const [apiForm, setApiForm] = React.useState({ apiKey: '', baseUrl: DEFAULT_API_BASE, model: DEFAULT_API_MODEL })
+      const [apiForm, setApiForm] = React.useState({ apiKey: '', baseUrl: DEFAULT_API_BASE, model: DEFAULT_API_MODEL, protocol: 'auto' })
       const [apiSaving, setApiSaving] = React.useState(false)
       const [showApiKey, setShowApiKey] = React.useState(false)
       const [chatError, setChatError] = React.useState(null)
@@ -2186,13 +2198,14 @@ window.__ModuleLoader__.load({
             loaded: true, configured: data.configured === true, hasKey: data.hasKey === true,
             baseUrl: typeof data.baseUrl === 'string' && data.baseUrl ? data.baseUrl : DEFAULT_API_BASE,
             model: typeof data.model === 'string' && data.model ? data.model : DEFAULT_API_MODEL,
+            protocol: data.protocol === 'gemini' || data.protocol === 'openai' ? data.protocol : 'auto',
           }
           setApiInfo(next)
-          setApiForm((prev) => ({ ...prev, baseUrl: next.baseUrl, model: next.model }))
+          setApiForm((prev) => ({ ...prev, baseUrl: next.baseUrl, model: next.model, protocol: next.protocol }))
           if (!next.configured) setApiSetup(true)
           return next
         } catch (error) {
-          const fallback = { loaded: true, configured: false, hasKey: false, baseUrl: DEFAULT_API_BASE, model: DEFAULT_API_MODEL }
+          const fallback = { loaded: true, configured: false, hasKey: false, baseUrl: DEFAULT_API_BASE, model: DEFAULT_API_MODEL, protocol: 'auto' }
           setApiInfo(fallback)
           setChatError((prev) => prev || { key: 'chat.err.configLoad' })
           setApiSetup(true)
@@ -3978,7 +3991,7 @@ window.__ModuleLoader__.load({
       }
 
       function openApiSettings() {
-        setApiForm({ apiKey: '', baseUrl: apiInfo.baseUrl || DEFAULT_API_BASE, model: apiInfo.model || DEFAULT_API_MODEL })
+        setApiForm({ apiKey: '', baseUrl: apiInfo.baseUrl || DEFAULT_API_BASE, model: apiInfo.model || DEFAULT_API_MODEL, protocol: apiInfo.protocol || 'auto' })
         setShowApiKey(false)
         setChatError(null)
         setApiSetup(true)
@@ -3990,6 +4003,7 @@ window.__ModuleLoader__.load({
         const apiKey = apiForm.apiKey.trim()
         const baseUrl = apiForm.baseUrl.trim()
         const model = apiForm.model.trim()
+        const protocol = apiForm.protocol === 'gemini' || apiForm.protocol === 'openai' ? apiForm.protocol : 'auto'
         if ((!apiKey && !apiInfo.hasKey) || !baseUrl || !model) {
           setChatError({ key: 'chat.err.invalidConfig' })
           return
@@ -4004,7 +4018,7 @@ window.__ModuleLoader__.load({
           const response = await fetch(CHAT_CONFIG_URL, {
             method: 'POST', credentials: 'same-origin', cache: 'no-store',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ apiKey: apiKey || undefined, baseUrl, model }),
+            body: JSON.stringify({ apiKey: apiKey || undefined, baseUrl, model, protocol }),
           })
           let data = null
           try { data = await response.json() } catch (error) { /* handled below */ }
@@ -4012,9 +4026,9 @@ window.__ModuleLoader__.load({
             setChatError({ key: chatErrorKey(data && data.code), detail: data && typeof data.detail === 'string' ? data.detail.slice(0, 240) : '' })
             return
           }
-          const next = { loaded: true, configured: true, hasKey: true, baseUrl: data.baseUrl || baseUrl, model: data.model || model }
+          const next = { loaded: true, configured: true, hasKey: true, baseUrl: data.baseUrl || baseUrl, model: data.model || model, protocol: data.protocol === 'gemini' || data.protocol === 'openai' ? data.protocol : 'auto' }
           setApiInfo(next)
-          setApiForm({ apiKey: '', baseUrl: next.baseUrl, model: next.model })
+          setApiForm({ apiKey: '', baseUrl: next.baseUrl, model: next.model, protocol: next.protocol })
           setShowApiKey(false)
           setApiSetup(false)
           setChatError(null)
@@ -4617,6 +4631,18 @@ window.__ModuleLoader__.load({
                   type: 'button', className: 'sp-chat-key-toggle',
                   onClick: () => setShowApiKey((value) => !value),
                 }, showApiKey ? t('chat.hideKey') : t('chat.showKey')))),
+            h('label', { className: 'sp-chat-field' },
+              h('span', { className: 'sp-chat-label' }, t('chat.protocol')),
+              h('select', {
+                className: 'sp-chat-field-input sp-chat-protocol',
+                value: apiForm.protocol,
+                'aria-label': t('chat.protocol'),
+                onChange: (event) => setApiForm((prev) => ({ ...prev, protocol: event.target.value })),
+              },
+                h('option', { value: 'auto' }, t('chat.protocolAuto')),
+                h('option', { value: 'openai' }, t('chat.protocolOpenAI')),
+                h('option', { value: 'gemini' }, t('chat.protocolGemini'))),
+              h('span', { className: 'sp-chat-hint' }, t('chat.protocolHint'))),
             h('label', { className: 'sp-chat-field' },
               h('span', { className: 'sp-chat-label' }, t('chat.baseUrl')),
               h('input', {

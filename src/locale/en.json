@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Jiqi desktop pet",
-    "description": "Jiqi desktop pet V1.0: a local pet and rhythm-game plugin for DeepSeek Harness with activity reactions, pats, treats, a cozy nook, optional bring-your-own-key AI chat, a local music library/player with cover/title/artist editing, and a 4K/6K rhythm game with Tap/Hold, per-chart flow speed, scores and sorting. The release contains no bundled songs, charts, scores or API configuration; user music, charts, results, chat memory and keys stay local and are supplied by each user.",
+    "description": "Jiqi desktop pet V1.0.1: a local pet and rhythm-game plugin for DeepSeek Harness with activity reactions, pats, treats, a cozy nook, optional bring-your-own-key AI chat, a local music library/player with cover/title/artist editing, and a 4K/6K rhythm game with Tap/Hold, per-chart flow speed, scores and sorting. The release contains no bundled songs, charts, scores or API configuration; user music, charts, results, chat memory and keys stay local and are supplied by each user.",
     "detail": "docs/DETAIL.en.md"
   }
 }
