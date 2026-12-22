@@ -16,8 +16,8 @@
         "zh": "极其桌宠（极其猫）"
       },
       "description": {
-        "en": "A local desktop pet with optional BYOK AI chat, a local music library, and a 4K/6K rhythm game for DeepSeek Harness. No songs, charts, scores or credentials are bundled.",
-        "zh": "DeepSeek Harness 的本地桌宠：可选的 BYOK AI 聊天、本地音乐库与独立 4K／6K 音游。安装包不含歌曲、谱面、成绩或任何密钥。"
+        "en": "A local desktop pet with optional BYOK AI chat (OpenAI-compatible relays and native Google Gemini), a local music library, and a 4K/6K rhythm game for DeepSeek Harness. No songs, charts, scores or credentials are bundled.",
+        "zh": "DeepSeek Harness 的本地桌宠：可选 BYOK AI 聊天（支持 OpenAI 兼容中转站和 Google Gemini 原生接口）、本地音乐库与独立 4K／6K 音游。安装包不含歌曲、谱面、成绩或任何密钥。"
       },
       "icon": "icons/star-pet.png",
       "author": "HKYukina",
@@ -27,6 +27,19 @@
         "directory": "src"
       },
       "versions": [
+        {
+          "version": "1.0.1",
+          "publishTimestamp": 1797914969,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/HKYukina/dsh-star-pet",
+            "commit": "55fda8b6f88981e522c05be8b40e878b17fce7d0",
+            "path": "src"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.3"
+          }
+        },
         {
           "version": "1.0.0",
           "publishTimestamp": 1797870879,
