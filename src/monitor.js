@@ -121,7 +121,9 @@ export function createMonitor(options = {}) {
       const tool = activeTools.get(callId)
       if (tool) activeTools.delete(callId)
       lastActivityAt = now()
-      const ok = data.message?.isError !== true
+      // DSH 0.4 can mark a failed tool result on either the message or the
+      // event envelope. Treat both as failures while keeping older payloads.
+      const ok = data.message?.isError !== true && !data.error
       if (tool && ok) push('tool-end', { category: tool.category, ok: true })
       if (!ok) {
         toolErrors += 1

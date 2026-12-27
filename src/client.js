@@ -5296,7 +5296,7 @@ window.__ModuleLoader__.load({
     // ---------------------------------------------------------------------
     return {
       name: 'star-pet',
-      inject: ['slots', 'locale', 'uiSession.sessionStatus'],
+      inject: ['slots', 'locale', 'uiSession:sessionStatus'],
       // Exposed for offline unit tests; the Host only reads name/inject/apply.
       chat: {
         replyToMessage, extractChatName, cleanChatMessages, ensureAdverbCatchphrase, isValidApiBaseUrl,

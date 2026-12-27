@@ -1,35 +1,40 @@
-# 成品目录 · V1.0.1
+# 极其桌宠 V1.1
 
-这里是可直接安装的干净版本：对外发行标签 **V1.0.1**，包清单语义版本 `1.0.1`，整理自开发版 **v4.42.0**。新增 Google Gemini 原生聊天协议和中转站兼容；安装器依旧不预装歌曲、谱面、成绩或 API 配置。
+DeepSeek Harness 的本地桌面宠物插件。包名 `@local/dsh-star-pet`，发行版 **V1.1**（`package.json` 语义版本 `1.1.0`）。为保持 GitHub 下载网址不变，安装器文件仍沿用稳定文件名 `dsh-star-pet-V1.0.tgz/.zip` 与 `jiqi-star-pet-V1.0-release.zip`；它们的内容是 V1.1。本次从开发工作副本 **v4.43.0** 导出，修复与 **DSH 0.4.0-rc.1** 的不兼容，插件引擎声明 `^0.4.0-rc.1`。
 
-**下载网址保持不变。** 为兼容已有链接，安装器、完整发行包仍沿用稳定文件名 `V1.0`，实际内容均为新的 V1.0.1；没有把旧文件留成 V1.0.0。
+## V1.1 兼容性修复
 
-| 稳定下载路径（不变） | 字节数 | 用途 |
-| --- | ---: | --- |
-| [`jiqi-star-pet-V1.0-release.zip`](https://github.com/HKYukina/dsh-star-pet/raw/refs/heads/main/dist/jiqi-star-pet-V1.0-release.zip) | 15,608,869 | 完整发行压缩包，解压后含安装器、备用包和全部文档 |
-| [`dsh-star-pet-V1.0.tgz`](https://github.com/HKYukina/dsh-star-pet/raw/refs/heads/main/dist/dsh-star-pet-V1.0.tgz) | 7,791,178 | 推荐：DSH「插件 → 添加插件」直接选择此 tgz |
-| [`dsh-star-pet-V1.0.zip`](https://github.com/HKYukina/dsh-star-pet/raw/refs/heads/main/dist/dsh-star-pet-V1.0.zip) | 7,795,738 | 备用：解压到含 `package.json` 的目录后按目录安装 |
-| [`安装说明.md`](https://github.com/HKYukina/dsh-star-pet/blob/main/dist/%E5%AE%89%E8%A3%85%E8%AF%B4%E6%98%8E.md) | 8,133 | 目标机安装、首次使用、排错与数据边界 |
-| [`Agent写谱说明.md`](https://github.com/HKYukina/dsh-star-pet/blob/main/dist/Agent%E5%86%99%E8%B0%B1%E8%AF%B4%E6%98%8E.md) | 16,985 | `.jqmg` v2 写谱规范，含 Perfect 级开歌与慢开头预演字段 |
-| [`RELEASE_NOTES.md`](https://github.com/HKYukina/dsh-star-pet/blob/main/dist/RELEASE_NOTES.md) | 6,344 | 版本、能力、修复及排除数据声明 |
-| [`SHA256SUMS.txt`](https://github.com/HKYukina/dsh-star-pet/blob/main/dist/SHA256SUMS.txt) | 本目录校验清单 | 上列六个文件的 SHA-256 |
+- **版本声明**：`engines.dsh` 从 `^0.3.0-rc.3` 改为 `^0.4.0-rc.1`，解决新版 DSH 直接拒绝加载的问题；不是版本豁免，也不再声明支持 0.3.x。旧 DSH 请继续使用 GitHub V1.0.1。
+- **请求结束事件**：DSH 0.4 移除了 `agent/error`。桌宠改监听 waterfall `agent/request-finish`，原样保留其他监听器的重试决定；用户中止不报错，只有终态模型错误或 waterfall 抛错才显示失败。
+- **Client 服务键**：`uiSession.sessionStatus` 迁移为 0.4 的 `uiSession:sessionStatus`，不再依赖临时兼容层。
+- **工具结果**：同时识别消息的 `isError` 与 0.4 事件信封的 `error`，失败工具不会漏记，也不会把桌宠卡在动作状态。
 
-`dsh-star-pet-V1.0.tgz`（V1.0.1 内容）的校验值：
+验证结果：全量 **140/140** 测试通过，插件校验器与语法检查通过；已在运行中的 DSH 0.4.0-rc.1 实际加载，插件行为 `active`，页面可见桌宠、小窝与当前命令气泡。
 
-```text
-6ec6792a0accd34a36f501cfc1814c9fd4a414b5380cecdfa6e54c622297c547
-```
+## 她有什么
 
-`dsh-star-pet-V1.0.zip`（V1.0.1 内容）的校验值：
+- 紫发猫耳少女「极其」悬浮在 DSH 页面中：会跟随 Agent 活动切换姿势，能摸头、点头、投喂小鱼干、收进小窝，并可调整大小和位置。
+- 可选 AI 聊天：使用者在自己的设备首次打开聊天面板时填写 API Key、兼容接口地址和模型；支持 OpenAI Chat Completions、Google Gemini generateContent 及兼容中转；支持 `/clear`、`/reset`、`/help`、`/open`、`/search` 等本地指令。API 配置和聊天记忆保存在目标机自己的 DSH 凭据存储里，**不在本包中**。
+- 本地音乐库播放器：导入本机音频、播放／暂停、上一首下一首、逐首经本机 Blob 播放并真正可拖动进度条、音量、随机／单曲／列表循环、歌名歌手与曲绘编辑、本地曲绘上传等。
+- 独立节奏游戏窗口：选歌列表、封面、难度、按等级／首字母／当前难度最佳成绩排序、随机选歌、4K 与可选 4K↔6K 混合轨、Tap/Hold、逐谱面流速与时间节点、暂停／重试／结算／最高成绩。
 
-```text
-127353eb7d65060bfc7d0fa006728d88486a66d4ec4a664e96d4fcd55ab61b52
-```
+## 安装（由使用者在本机完成）
 
-完整发行压缩包校验值：
+1. 先准备 DSH 0.4.x（已在 `0.4.0-rc.1` 验证；`engines.dsh` 不包含 0.3.x）。本包不含 DSH 本体。
+2. 在 DSH 左侧打开 **插件 → 添加插件**，选择发行文件夹里的 `dsh-star-pet-V1.0.tgz`（或填其绝对路径），按插件管理器提示安装并确认「极其桌宠」已启用。
+3. 如果界面不支持 tarball，解压 `dsh-star-pet-V1.0.zip`，在添加插件处选择含 `package.json` 的 `dsh-star-pet/` 目录。完整步骤、校验和常见问题见发行文件夹的 `安装说明.md`。
+4. 打开后右键桌宠进入「音乐库」导入自己的音乐；首次聊天再填写自己的 API 配置。V1.1 没有任何预装歌曲、谱面或个人成绩。
 
-```text
-a404efd83aba46f1c9f5f52f760b40807a6d0d7a9013570cf0bb2fced33431f6
-```
+## 不含的个人数据
 
-**主仓库不含任何 `.jqmg` 谱面、内嵌原曲、个人曲库或成绩。** 需要运行用的谱面 DLC 请到独立仓库 [HKYukina/jiqi-star-pet-charts-dlc](https://github.com/HKYukina/jiqi-star-pet-charts-dlc)；DLC 中的音乐、曲绘与谱面不适用 MIT。
+发行包不包含任何用户歌曲音频、曲库索引、内嵌曲目、`.jqmg` 谱面／源谱、音游成绩、最高分、浏览器 profile、API Key／接口配置、DSH 凭据、聊天记录或开发者存档。曲库、谱面、成绩及 API 配置都是安装后在这台设备上由使用者自己创建或填写的。
+
+## 给写谱 Agent
+
+完整规范随包放在 `docs/AGENT_CHART_AUTHORING.md`。要点：`.jqmg` v2 是完整单曲合包；优先用 `music-library.js` 的 `encodeJqmg`／`decodeJqmg` 校验；支持 Tap、Hold、4K、显式 `trackTransitions` 的6K、`flowSpeed` 与严格递增的 `flowSpeedNodes`、可选内嵌原曲与曲绘。写完先在一个临时音乐库解码验证，再让用户从独立音游窗口「导入谱面」或复制到自己的谱面目录。不要修改 `scores.json`、API 配置或游戏代码。
+
+## 本地与隐私
+
+- 没有 npm 第三方依赖或安装期构建脚本；通用运行时、界面、游戏引擎、美术与文档均在包内。
+- 音乐库、谱面、成绩只在本机；插件不会把自己的运行数据上传到 GitHub 或本发行包。
+- 本包不预装个人曲库、成绩或密钥，也不含上传脚本。

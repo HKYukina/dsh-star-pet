@@ -891,7 +891,24 @@ export function apply(ctx, options = {}) {
       on('api-session/status', (sessionId, running) => monitor.onRunningChange(sessionId, running)),
       on('subagent/start', (info) => monitor.onSubagentStart(info)),
       on('subagent/end', (info) => monitor.onSubagentEnd(info)),
-      on('agent/error', (payload) => monitor.onAgentError(payload)),
+      // DSH 0.4 replaced the old error-only notification with this waterfall.
+      // Observe the downstream decision without consuming it: a failed request
+      // that another listener retries must not make the pet report an error.
+      // Only a terminal model failure (no retry action) or a rejected waterfall
+      // is a real failure; ordinary user aborts are not errors.
+      on('agent/request-finish', async (payload, next) => {
+        let action
+        try {
+          action = await next()
+        } catch (error) {
+          monitor.onAgentError()
+          throw error
+        }
+        if (payload && payload.reason && payload.reason.kind === 'error' && (!action || action.kind !== 'retry')) {
+          monitor.onAgentError()
+        }
+        return action
+      }),
     ]
     // Hot enable/HMR can happen halfway through a turn. Seed from the live
     // registry after subscribing so a pure-thinking turn is not shown as idle.
